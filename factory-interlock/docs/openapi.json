@@ -1,0 +1,520 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/telemetry/events": {
+      "post": {
+        "operationId": "TelemetryController_ingest",
+        "summary": "Ingest VEHICLE_ARRIVED / VEHICLE_CLEARED (idempotent by event_id)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "telemetry"
+        ]
+      }
+    },
+    "/api/junctions": {
+      "get": {
+        "operationId": "JunctionsController_list",
+        "summary": "List junctions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      },
+      "post": {
+        "operationId": "JunctionsController_create",
+        "summary": "Create / configure a new junction at runtime",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJunctionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      }
+    },
+    "/api/junctions/{id}": {
+      "get": {
+        "operationId": "JunctionsController_get",
+        "summary": "Live junction state: desired vs actual signals, queues, mode, scores",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      }
+    },
+    "/api/junctions/{id}/stream": {
+      "get": {
+        "operationId": "JunctionsController_stream",
+        "summary": "Server-sent events: junction view on every change (and every second)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      }
+    },
+    "/api/junctions/{id}/commands": {
+      "post": {
+        "operationId": "JunctionsController_command",
+        "summary": "Operator intent: MANUAL_GREEN_REQUEST or RETURN_TO_AUTOMATIC",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JunctionCommandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      }
+    },
+    "/api/junctions/{id}/history": {
+      "get": {
+        "operationId": "JunctionsController_history",
+        "summary": "Immutable audit log, filterable by event_type, direction, mode and time range",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event_type",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated event types, e.g. PHASE_CHANGE,FAIL_SAFE_ENGAGED",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "NORTH",
+                "SOUTH",
+                "EAST",
+                "WEST"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "AUTOMATIC",
+                "MANUAL",
+                "EMERGENCY",
+                "DEGRADED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "junctions"
+        ]
+      }
+    },
+    "/api/controller/ack": {
+      "post": {
+        "operationId": "ControllerSimController_ack",
+        "summary": "Simulate a controller response (ACK, NACK, OFFLINE, or delayed ACK via delay_ms)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControllerAckDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "controller"
+        ]
+      }
+    },
+    "/api/controller/simulation": {
+      "post": {
+        "operationId": "ControllerSimController_simulation",
+        "summary": "Set simulated controller behaviour: AUTO_ACK, MANUAL, NACK, OFFLINE",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControllerSimulationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "controller"
+        ]
+      }
+    },
+    "/api/controller/{junctionId}": {
+      "get": {
+        "operationId": "ControllerSimController_status",
+        "summary": "Simulated controller status",
+        "parameters": [
+          {
+            "name": "junctionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "controller"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Factory Traffic & Bay Interlock API",
+    "description": "Event-driven junction interlock: telemetry, operator intents, controller simulation, audit log",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "TelemetryEventDto": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "example": "3f2b8c1e-evt-0001"
+          },
+          "junction_id": {
+            "type": "string",
+            "example": "junction-a"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "VEHICLE_ARRIVED",
+              "VEHICLE_CLEARED"
+            ]
+          },
+          "vehicle_id": {
+            "type": "string",
+            "example": "TRUCK-17"
+          },
+          "vehicle_type": {
+            "type": "string",
+            "enum": [
+              "EMERGENCY",
+              "TRUCK",
+              "FORKLIFT",
+              "EMPLOYEE_VEHICLE"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "NORTH",
+              "SOUTH",
+              "EAST",
+              "WEST"
+            ],
+            "description": "Required for VEHICLE_ARRIVED; optional for VEHICLE_CLEARED"
+          },
+          "sequence_no": {
+            "type": "number",
+            "example": 1,
+            "description": "Monotonic per vehicle_id"
+          },
+          "timestamp": {
+            "type": "string",
+            "example": "2026-12-07T10:00:00.000Z"
+          }
+        },
+        "required": [
+          "event_id",
+          "junction_id",
+          "event_type",
+          "vehicle_id",
+          "vehicle_type",
+          "sequence_no",
+          "timestamp"
+        ]
+      },
+      "CreateJunctionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "junction-b"
+          },
+          "name": {
+            "type": "string",
+            "example": "Junction B"
+          },
+          "min_green_seconds": {
+            "type": "number",
+            "example": 10
+          },
+          "max_green_seconds": {
+            "type": "number",
+            "example": 45
+          },
+          "ack_timeout_seconds": {
+            "type": "number",
+            "example": 3
+          },
+          "manual_ttl_seconds": {
+            "type": "number",
+            "example": 120
+          },
+          "starvation_seconds": {
+            "type": "number",
+            "example": 60
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "JunctionCommandDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "MANUAL_GREEN_REQUEST",
+              "RETURN_TO_AUTOMATIC"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "NORTH",
+              "SOUTH",
+              "EAST",
+              "WEST"
+            ],
+            "description": "Required for MANUAL_GREEN_REQUEST"
+          },
+          "operator_id": {
+            "type": "string",
+            "example": "operator-1"
+          },
+          "ttl_seconds": {
+            "type": "number",
+            "example": 120,
+            "description": "Manual override lifetime (10-3600s)"
+          }
+        },
+        "required": [
+          "type",
+          "operator_id"
+        ]
+      },
+      "ControllerAckDto": {
+        "type": "object",
+        "properties": {
+          "junction_id": {
+            "type": "string",
+            "example": "junction-a"
+          },
+          "response": {
+            "type": "string",
+            "enum": [
+              "ACK",
+              "NACK",
+              "OFFLINE"
+            ]
+          },
+          "command_id": {
+            "type": "string",
+            "description": "Defaults to the latest command sent to this junction"
+          },
+          "delay_ms": {
+            "type": "number",
+            "example": 0,
+            "description": "Delay before delivery. > ack timeout simulates a late ACK"
+          }
+        },
+        "required": [
+          "junction_id",
+          "response"
+        ]
+      },
+      "ControllerSimulationDto": {
+        "type": "object",
+        "properties": {
+          "junction_id": {
+            "type": "string",
+            "example": "junction-a"
+          },
+          "behavior": {
+            "type": "string",
+            "enum": [
+              "AUTO_ACK",
+              "MANUAL",
+              "NACK",
+              "OFFLINE"
+            ]
+          },
+          "ack_delay_ms": {
+            "type": "number",
+            "example": 300
+          }
+        },
+        "required": [
+          "junction_id",
+          "behavior"
+        ]
+      }
+    }
+  }
+}
