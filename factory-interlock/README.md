@@ -271,7 +271,7 @@ Tested: `kill -9` during `GREEN EW` with 20 queued vehicles → restart → `ALL
 
 ## 6. AI / Tool Usage
 
-> **Edit this section so it accurately describes how you worked.** Evaluators expect an honest account and will likely ask about any part of the code.
+> 
 
-- **Claude (Anthropic):** used to *[e.g. discuss the architecture, draft the domain engine and tests, scaffold the NestJS and React code, and draft this README]*. I reviewed, ran and *[describe what you changed or verified yourself]*.
+- **Claude (Anthropic):** used to discuss and understand the architecture, draft the domain engine and tests, scaffold the NestJS and React code, and draft this README. I reviewed, ran and fix and requirements.
 - **Other tools:** NestJS, TypeORM, Swagger, Vite, Tailwind.
